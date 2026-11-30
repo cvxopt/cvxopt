@@ -598,6 +598,38 @@ with
 [ 6.18e-01]
 [ 3.03e-01]
 
+For a semidefinite constraint on a symmetric matrix of order :math:`t`,
+use its :math:`t(t+1)/2` independent entries as decision variables. The
+corresponding block of ``G`` still has :math:`t^2` rows. The rows for
+the unused upper-triangular positions can be set to zero.
+
+For example, let ``x`` contain the lower-triangular entries of a symmetric
+:math:`2 \times 2` matrix ``X``, in column order. The equality constraints
+fix both diagonal entries to 1. The cone constraint then restricts the
+off-diagonal entry to :math:`[-1,1]`. The quadratic objective has its
+unconstrained off-diagonal minimum at :math:`-2`, so the constrained
+minimum is at :math:`-1`.
+
+>>> P = matrix(0.0, (3, 3))
+>>> P[::4] = 1.0
+>>> q = matrix([0.0, 2.0, 0.0])
+>>> G = matrix([[-1.0,  0.0, 0.0,  0.0],
+...             [ 0.0, -1.0, 0.0,  0.0],
+...             [ 0.0,  0.0, 0.0, -1.0]])
+>>> h = matrix(0.0, (4, 1))
+>>> dims = {'l': 0, 'q': [], 's': [2]}
+>>> A = matrix([[1.0, 0.0], [0.0, 0.0], [0.0, 1.0]])
+>>> b = matrix(1.0, (2, 1))
+>>> sol = solvers.coneqp(P, q, G, h, dims, A, b,
+...                      options={'show_progress': False})
+>>> sol['status']
+'optimal'
+>>> x = sol['x']
+>>> X = matrix([x[0], x[1], x[1], x[2]], (2, 2))
+>>> print(X, end='')
+[ 1.00e+00 -1.00e+00]
+[-1.00e+00  1.00e+00]
+
 
 .. _s-lpsolver:
 
