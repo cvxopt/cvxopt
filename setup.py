@@ -1,6 +1,6 @@
 from setuptools import setup, Extension
 from glob import glob
-import os, sys, platform
+import os, sys, platform, sysconfig
 
 # Default names of BLAS and LAPACK libraries
 BLAS_LIB = ['blas']
@@ -47,23 +47,27 @@ if platform.system() == "Darwin":
     GLPK_LIB_DIR = PREFIX + '/lib'
 else:
     SUITESPARSE_INC_DIR = "/usr/include/suitesparse"
-    PREFIX= '/usr'
-    if glob("/usr/lib/x86_64-linux-gnu/libsuitesparse*"):
-        # Ubuntu/Debian
-        BLAS_LIB_DIR = PREFIX + "/lib/x86_64-linux-gnu"
-        SUITESPARSE_LIB_DIR = PREFIX + "/lib/x86_64-linux-gnu"
-    elif glob("/usr/lib/aarch64-linux-gnu/libsuitesparse*"):
-        # Ubuntu/Debian
-        BLAS_LIB_DIR = PREFIX + "/lib/aarch64-linux-gnu"
-        SUITESPARSE_LIB_DIR = PREFIX + "/lib/aarch64-linux-gnu"
-    elif glob("/usr/lib64/libsuitesparse*"):
-        # CentOS/Fedora/RedHat/AlmaLinux x86_64
-        BLAS_LIB_DIR = PREFIX + "/lib64"
-        SUITESPARSE_LIB_DIR = PREFIX + "/lib64"
+    PREFIX = '/usr'
+    multiarch = sysconfig.get_config_var("MULTIARCH")
+    if multiarch and glob(f"{PREFIX}/lib/{multiarch}/libsuitesparse*"):
+        # Ubuntu/Debian multiarch matching current Python
+        BLAS_LIB_DIR = f"{PREFIX}/lib/{multiarch}"
+        SUITESPARSE_LIB_DIR = f"{PREFIX}/lib/{multiarch}"
     else:
-        # Default
-        BLAS_LIB_DIR = PREFIX + "/lib"
-        SUITESPARSE_LIB_DIR = PREFIX + "/lib"
+        multiarch_libs = sorted(glob(f"{PREFIX}/lib/*/libsuitesparse*"))
+        if multiarch_libs:
+            # Ubuntu/Debian multiarch fallback (e.g. arm-linux-gnueabihf)
+            libdir = os.path.dirname(multiarch_libs[0])
+            BLAS_LIB_DIR = libdir
+            SUITESPARSE_LIB_DIR = libdir
+        elif glob(f"{PREFIX}/lib64/libsuitesparse*"):
+            # CentOS/Fedora/RedHat/AlmaLinux
+            BLAS_LIB_DIR = PREFIX + "/lib64"
+            SUITESPARSE_LIB_DIR = PREFIX + "/lib64"
+        else:
+            # Default
+            BLAS_LIB_DIR = PREFIX + "/lib"
+            SUITESPARSE_LIB_DIR = PREFIX + "/lib"
 
     DSDP_INC_DIR = PREFIX + "/include/dsdp"
     DSDP_LIB_DIR = PREFIX + "/lib"
