@@ -1946,7 +1946,10 @@ libraries.
     :func:`lp <cvxopt.solvers.lp>` with the ``solver`` option set to 
     :const:`'glpk'` uses the 
     simplex algorithm in `GLPK (GNU Linear Programming Kit) 
-    <http://www.gnu.org/software/glpk/glpk.html>`_.
+    <http://www.gnu.org/software/glpk/glpk.html>`_.  The :mod:`cvxopt.glpk`
+    module also exposes :func:`lp <cvxopt.glpk.lp>` and
+    :func:`ilp <cvxopt.glpk.ilp>` directly for linear and mixed integer
+    linear programming.
 
 **MOSEK** 
     :func:`lp <cvxopt.solvers.lp>`, :func:`socp <cvxopt.solvers.socp>`,
@@ -1960,7 +1963,76 @@ libraries.
     the `DSDP5.8 <http://www-unix.mcs.anl.gov/DSDP>`_.  
 
 GLPK, MOSEK and DSDP are not included in the CVXOPT distribution and 
-need to be installed separately.  
+need to be installed separately.
+
+.. function:: cvxopt.glpk.lp(c, G, h[, A, b[, options]])
+
+    Solves the pair of primal and dual linear programs
+
+    .. math::
+
+        \begin{array}[t]{ll}
+        \mbox{minimize}   & c^T x \\
+        \mbox{subject to} & G x \preceq h \\
+                          & Ax = b
+        \end{array}
+        \qquad\qquad
+        \begin{array}[t]{ll}
+        \mbox{maximize}   & -h^T z - b^T y \\
+        \mbox{subject to} & G^T z + A^T y + c = 0 \\
+                          & z \succeq 0
+        \end{array}
+
+    using the GLPK simplex solver.
+
+    ``c`` is a dense :const:`'d'` matrix of size (:math:`n`, 1) with
+    :math:`n \geq 1`.  ``G`` is a dense or sparse :const:`'d'` matrix of
+    size (:math:`m`, :math:`n`) with :math:`m \geq 1`, and ``h`` is a
+    dense :const:`'d'` matrix of size (:math:`m`, 1).  ``A`` is an
+    optional dense or sparse :const:`'d'` matrix of size (:math:`p`,
+    :math:`n`) with :math:`p \geq 0`, and ``b`` is a dense :const:`'d'`
+    matrix of size (:math:`p`, 1).  ``options`` is an optional dictionary
+    of GLPK control parameters that overrides ``cvxopt.glpk.options`` for
+    the call.
+
+    Returns a tuple ``(status, x, z, y)`` when ``A`` is provided, or
+    ``(status, x, z)`` when ``A`` is omitted or :const:`None`.
+    ``status`` is one of :const:`'optimal'`, :const:`'primal infeasible'`,
+    :const:`'dual infeasible'`, or :const:`'unknown'`.  When ``status``
+    is :const:`'optimal'`, ``x``, ``z``, and ``y`` contain the primal
+    and dual optimal solutions; otherwise they are :const:`None`.
+
+.. function:: cvxopt.glpk.ilp(c, G, h[, A, b[, I[, B[, options]]]])
+
+    Solves the mixed integer linear program
+
+    .. math::
+
+        \begin{array}[t]{ll}
+        \mbox{minimize}   & c^T x \\
+        \mbox{subject to} & G x \preceq h \\
+                          & Ax = b \\
+                          & x_k \in \mathbf{Z}, \quad k \in I \\
+                          & x_k \in \{0, 1\}, \quad k \in B
+        \end{array}
+
+    using the GLPK branch-and-cut solver.
+
+    ``c``, ``G``, ``h``, ``A``, ``b``, and ``options`` are as in
+    :func:`cvxopt.glpk.lp` (the GLPK presolver is always enabled for
+    :func:`cvxopt.glpk.ilp`).  ``I`` is an optional :class:`set` of
+    indices of integer variables, and ``B`` is an optional :class:`set`
+    of indices of binary variables.
+
+    Returns a tuple ``(status, x)``.  ``status`` is one of
+    :const:`'optimal'`, :const:`'feasible'`, :const:`'undefined'`,
+    :const:`'infeasible problem'`, :const:`'invalid MIP formulation'`,
+    :const:`'LP relaxation is primal infeasible'`,
+    :const:`'LP relaxation is dual infeasible'`,
+    :const:`'solver failure'`, or :const:`'unknown'`.  When ``status``
+    is :const:`'optimal'`, :const:`'feasible'`, or :const:`'undefined'`,
+    ``x`` is a dense :const:`'d'` matrix of size (:math:`n`, 1);
+    otherwise ``x`` is :const:`None`.
 
 
 .. _s-parameters:
