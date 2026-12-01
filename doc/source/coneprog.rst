@@ -59,11 +59,17 @@ Linear Cone Programs
                           & z \succeq 0.
         \end{array}
    
-    The primal variables are :math:`x` and :math:`s`.  The dual variables  
-    are :math:`y`, :math:`z`.  The inequalities are interpreted as 
-    :math:`s \in C`, :math:`z\in C`, where :math:`C` is a cone defined as 
-    a Cartesian product of a nonnegative orthant, a number of second-order
-    cones, and a number of positive semidefinite cones:
+    The primal variables are :math:`x \in \mathbf{R}^n` and
+    :math:`s \in C`.  The dual variables are :math:`y \in \mathbf{R}^p`
+    and :math:`z \in C`, where :math:`n` is the length of ``c`` and
+    :math:`p` is the number of rows of ``A`` (both :math:`x` and
+    :math:`y` are unconstrained real-valued vectors).  The generalized
+    inequalities :math:`s \succeq 0` and :math:`z \succeq 0` are
+    interpreted as :math:`s \in C` and :math:`z \in C`, where :math:`C`
+    is a self-dual cone (since it is a Cartesian product of self-dual
+    cones) defined as a Cartesian product of a nonnegative orthant, a
+    number of second-order cones, and a number of positive semidefinite
+    cones:
 
     .. math::
 
@@ -400,11 +406,17 @@ Quadratic Cone Programs
                           & z \succeq 0.
         \end{array}
 
-    The primal variables are :math:`x` and the slack variable :math:`s`.  
-    The dual variables are :math:`y` and :math:`z`.  The inequalities are
-    interpreted as :math:`s \in C`, :math:`z\in C`, where :math:`C` is a 
-    cone defined as a Cartesian product of a nonnegative orthant, a number
-    of second-order cones, and a number of positive semidefinite cones:
+    The primal variables are :math:`x \in \mathbf{R}^n` and the slack
+    variable :math:`s \in C`.  The dual variables are
+    :math:`y \in \mathbf{R}^p` and :math:`z \in C`, where :math:`n` is
+    the length of ``q`` and :math:`p` is the number of rows of ``A``
+    (both :math:`x` and :math:`y` are unconstrained real-valued vectors).
+    The generalized inequalities :math:`s \succeq 0` and :math:`z \succeq 0`
+    are interpreted as :math:`s \in C` and :math:`z \in C`, where
+    :math:`C` is a self-dual cone (since it is a Cartesian product of
+    self-dual cones) defined as a Cartesian product of a nonnegative
+    orthant, a number of second-order cones, and a number of positive
+    semidefinite cones:
 
     .. math::
 
