@@ -373,7 +373,9 @@ def cpl(c, F, G = None, h = None, dims = None, A = None, b = None,
        options['refinement'] nonnegative integer (default: 1)
        options['abstol'] scalar (default: 1e-7)
        options['reltol'] scalar (default: 1e-6)
-       options['feastol'] scalar (default: 1e-7).
+       options['feastol'] scalar (default: 1e-7)
+       options['kktreg'] nonnegative scalar (default: None), used with
+       kktsolver='ldl'.
 
     """
 
@@ -1639,7 +1641,9 @@ def cp(F, G = None, h = None, dims = None, A = None, b = None,
        options['refinement'] nonnegative integer (default: 1)
        options['abstol'] scalar (default: 1e-7)
        options['reltol'] scalar (default: 1e-6)
-       options['feastol'] scalar (default: 1e-7).
+       options['feastol'] scalar (default: 1e-7)
+       options['kktreg'] nonnegative scalar (default: None), used with
+       kktsolver='ldl'.
 
     """
 
@@ -1995,6 +1999,12 @@ def gp(K, F, g, G=None, h=None, A=None, b=None, kktsolver=None, **kwargs):
         The default values for G, h, A and b are empty matrices with 
         zero rows.
 
+        kktsolver specifies the KKT equation solver (default: 'chol2').
+        For rank-deficient problems, pass kktsolver='ldl' with a positive
+        scalar in options['kktreg'].  By default, gp() assumes strict
+        primal and dual feasibility and full rank of A and
+        [H(x); A; Df(x)[1:,:]; G].
+
 
     Output arguments.
 
@@ -2044,7 +2054,9 @@ def gp(K, F, g, G=None, h=None, A=None, b=None, kktsolver=None, **kwargs):
        options['refinement'] nonnegative integer (default: 1)
        options['abstol'] scalar (default: 1e-7)
        options['reltol'] scalar (default: 1e-6)
-       options['feastol'] scalar (default: 1e-7).
+       options['feastol'] scalar (default: 1e-7)
+       options['kktreg'] nonnegative scalar (default: None), used with
+       kktsolver='ldl'.
     """
 
     options = kwargs.get('options',globals()['options'])
