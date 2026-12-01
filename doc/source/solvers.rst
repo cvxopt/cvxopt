@@ -741,7 +741,7 @@ Problems with Linear Objectives
 Geometric Programming
 =====================
 
-.. function:: cvxopt.solvers.gp(K, F, g[, G, h[, A, b]])
+.. function:: cvxopt.solvers.gp(K, F, g[, G, h[, A, b[, kktsolver]]])
 
     Solves a geometric program in convex form
 
@@ -831,7 +831,12 @@ Geometric Programming
               \nabla f_1(x) & \cdots \nabla f_m(x) & G^T
               \end{array} \right] \right) = n,
 
-    for all :math:`x` and all positive :math:`z`.
+    for all :math:`x` and all positive :math:`z`.  If a problem fails at
+    initialization with a ``ValueError`` because the KKT matrix does not
+    have full rank, the regularized LDL KKT solver can be used by passing
+    ``kktsolver='ldl'`` together with a positive regularization parameter
+    in ``options['kktreg']`` (for example,
+    ``solvers.gp(K, F, g, kktsolver='ldl', options={'kktreg': 1e-6})``).
 
 As an example, we solve the small GP of section 2.4 of the paper
 `A Tutorial on Geometric Programming
@@ -1260,6 +1265,10 @@ adding entries with the following key values.
 :const:`'refinement'`
     number of iterative refinement steps when solving KKT equations
     (default: :const:`1`).
+
+:const:`'kktreg'`
+    nonnegative scalar regularization parameter used by the
+    ``kktsolver='ldl'`` solver (default: :const:`None`).
 
 For example the command
 
