@@ -616,6 +616,9 @@ static PyObject* symm(PyObject *self, PyObject *args, PyObject *kwrds)
     if (!PyArg_ParseTupleAndKeywords(args, kwrds, "Oi|i", kwlist, &x, &n,
         &ox)) return NULL;
 
+    if (n > 1 && (ox < 0 || ox + (long long)n*n > MAT_LGT(x)))
+        err_buf_len("x");
+
     if (n > 1) for (k = 0; k < n; k++){
         len = n-k-1;
         dcopy_(&len, MAT_BUFD(x) + ox + k*(n+1) + 1, &int1, MAT_BUFD(x) +
