@@ -668,9 +668,10 @@ static PyObject* base_gemv(PyObject *self, PyObject *args, PyObject *kwrds)
     err_buf_len("A");
 
   if (ox < 0) err_nn_int("offsetx");
-  if ((trans == 'N' && n > 0 && ox + (n-1)*abs(ix) + 1 > MAT_LGT(x)) ||
+  if ((trans == 'N' && n > 0 &&
+          ox + (n-1)*llabs(ix) + 1 > MAT_LGT(x)) ||
       ((trans == 'T' || trans == 'C') && m > 0 &&
-          ox + (m-1)*abs(ix) + 1 > MAT_LGT(x))) err_buf_len("x");
+          ox + (m-1)*llabs(ix) + 1 > MAT_LGT(x))) err_buf_len("x");
 
   if (oy < 0) err_nn_int("offsety");
   if ((trans == 'N' && oy + (m-1)*abs(iy) + 1 > MAT_LGT(y)) ||
