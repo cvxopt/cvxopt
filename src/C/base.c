@@ -203,8 +203,14 @@ convert_znum(void *dest, void *val, int val_id, int_t offset)
 int (*convert_num[])(void *, void *, int, int_t) = {
     convert_inum, convert_dnum, convert_znum };
 
-extern void daxpy_(int *, void *, void *, int *, void *, int *) ;
-extern void zaxpy_(int *, void *, void *, int *, void *, int *) ;
+#ifndef _MSC_VER
+typedef double complex complex_t;
+#else
+typedef _Dcomplex complex_t;
+#endif
+
+extern void daxpy_(int *, double *, double *, int *, double *, int *) ;
+extern void zaxpy_(int *, complex_t *, complex_t *, int *, complex_t *, int *) ;
 
 static void i_axpy(int *n, void *a, void *x, int *incx, void *y, int *incy) {
   int i;
@@ -213,11 +219,19 @@ static void i_axpy(int *n, void *a, void *x, int *incx, void *y, int *incy) {
   }
 }
 
-void (*axpy[])(int *, void *, void *, int *, void *, int *) = {
-    i_axpy, daxpy_, zaxpy_ };
+static void d_axpy(int *n, void *a, void *x, int *incx, void *y, int *incy) {
+  daxpy_(n, a, x, incx, y, incy);
+}
 
-extern void dscal_(int *, void *, void *, int *) ;
-extern void zscal_(int *, void *, void *, int *) ;
+static void z_axpy(int *n, void *a, void *x, int *incx, void *y, int *incy) {
+  zaxpy_(n, a, x, incx, y, incy);
+}
+
+void (*axpy[])(int *, void *, void *, int *, void *, int *) = {
+    i_axpy, d_axpy, z_axpy };
+
+extern void dscal_(int *, double *, double *, int *) ;
+extern void zscal_(int *, complex_t *, complex_t *, int *) ;
 
 /* we dont implement a BLAS iscal */
 static void i_scal(int *n, void *a, void *x, int *incx) {
@@ -227,12 +241,20 @@ static void i_scal(int *n, void *a, void *x, int *incx) {
   }
 }
 
-void (*scal[])(int *, void *, void *, int *) = { i_scal, dscal_, zscal_ };
+static void d_scal(int *n, void *a, void *x, int *incx) {
+  dscal_(n, a, x, incx);
+}
 
-extern void dgemm_(char *, char *, int *, int *, int *, void *, void *,
-    int *, void *, int *, void *, void *, int *) ;
-extern void zgemm_(char *, char *, int *, int *, int *, void *, void *,
-    int *, void *, int *, void *, void *, int *) ;
+static void z_scal(int *n, void *a, void *x, int *incx) {
+  zscal_(n, a, x, incx);
+}
+
+void (*scal[])(int *, void *, void *, int *) = { i_scal, d_scal, z_scal };
+
+extern void dgemm_(char *, char *, int *, int *, int *, double *, double *,
+    int *, double *, int *, double *, double *, int *) ;
+extern void zgemm_(char *, char *, int *, int *, int *, complex_t *,
+    complex_t *, int *, complex_t *, int *, complex_t *, complex_t *, int *) ;
 
 /* we dont implement a BLAS igemm */
 static void i_gemm(char *transA, char *transB, int *m, int *n, int *k,
@@ -249,29 +271,82 @@ static void i_gemm(char *transA, char *transB, int *m, int *n, int *k,
   }
 }
 
+static void d_gemm(char *transA, char *transB, int *m, int *n, int *k,
+    void *alpha, void *A, int *ldA, void *B, int *ldB, void *beta,
+    void *C, int *ldC)
+{
+  dgemm_(transA, transB, m, n, k, alpha, A, ldA, B, ldB, beta, C, ldC);
+}
+
+static void z_gemm(char *transA, char *transB, int *m, int *n, int *k,
+    void *alpha, void *A, int *ldA, void *B, int *ldB, void *beta,
+    void *C, int *ldC)
+{
+  zgemm_(transA, transB, m, n, k, alpha, A, ldA, B, ldB, beta, C, ldC);
+}
+
 void (*gemm[])(char *, char *, int *, int *, int *, void *, void *, int *,
-    void *, int *, void *, void *, int *) = { i_gemm, dgemm_, zgemm_ };
+    void *, int *, void *, void *, int *) = { i_gemm, d_gemm, z_gemm };
 
-extern void dgemv_(char *, int *, int *, void *, void *, int *, void *,
-    int *, void *, void *, int *);
-extern void zgemv_(char *, int *, int *, void *, void *, int *, void *,
-    int *, void *, void *, int *);
+extern void dgemv_(char *, int *, int *, double *, double *, int *, double *,
+    int *, double *, double *, int *);
+extern void zgemv_(char *, int *, int *, complex_t *, complex_t *, int *,
+    complex_t *, int *, complex_t *, complex_t *, int *);
+
+static void d_gemv(char *trans, int *m, int *n, void *alpha, void *A,
+    int *ldA, void *x, int *incx, void *beta, void *y, int *incy)
+{
+  dgemv_(trans, m, n, alpha, A, ldA, x, incx, beta, y, incy);
+}
+
+static void z_gemv(char *trans, int *m, int *n, void *alpha, void *A,
+    int *ldA, void *x, int *incx, void *beta, void *y, int *incy)
+{
+  zgemv_(trans, m, n, alpha, A, ldA, x, incx, beta, y, incy);
+}
+
 static void (*gemv[])(char *, int *, int *, void *, void *, int *, void *,
-    int *, void *, void *, int *) = { NULL, dgemv_, zgemv_ };
+    int *, void *, void *, int *) = { NULL, d_gemv, z_gemv };
 
-extern void dsyrk_(char *, char *, int *, int *, void *, void *,
-    int *, void *, void *, int *);
-extern void zsyrk_(char *, char *, int *, int *, void *, void *,
-    int *, void *, void *, int *);
+extern void dsyrk_(char *, char *, int *, int *, double *, double *,
+    int *, double *, double *, int *);
+extern void zsyrk_(char *, char *, int *, int *, complex_t *, complex_t *,
+    int *, complex_t *, complex_t *, int *);
+
+static void d_syrk(char *uplo, char *trans, int *n, int *k, void *alpha,
+    void *A, int *ldA, void *beta, void *C, int *ldC)
+{
+  dsyrk_(uplo, trans, n, k, alpha, A, ldA, beta, C, ldC);
+}
+
+static void z_syrk(char *uplo, char *trans, int *n, int *k, void *alpha,
+    void *A, int *ldA, void *beta, void *C, int *ldC)
+{
+  zsyrk_(uplo, trans, n, k, alpha, A, ldA, beta, C, ldC);
+}
+
 void (*syrk[])(char *, char *, int *, int *, void *, void *,
-    int *, void *, void *, int *) = { NULL, dsyrk_, zsyrk_ };
+    int *, void *, void *, int *) = { NULL, d_syrk, z_syrk };
 
-extern void dsymv_(char *, int *, void *, void *, int *, void *, int *,
-    void *, void *, int *);
-extern void zsymv_(char *, int *, void *, void *, int *, void *, int *,
-    void *, void *, int *);
+extern void dsymv_(char *, int *, double *, double *, int *, double *, int *,
+    double *, double *, int *);
+extern void zsymv_(char *, int *, complex_t *, complex_t *, int *,
+    complex_t *, int *, complex_t *, complex_t *, int *);
+
+static void d_symv(char *uplo, int *n, void *alpha, void *A, int *ldA,
+    void *x, int *incx, void *beta, void *y, int *incy)
+{
+  dsymv_(uplo, n, alpha, A, ldA, x, incx, beta, y, incy);
+}
+
+static void z_symv(char *uplo, int *n, void *alpha, void *A, int *ldA,
+    void *x, int *incx, void *beta, void *y, int *incy)
+{
+  zsymv_(uplo, n, alpha, A, ldA, x, incx, beta, y, incy);
+}
+
 void (*symv[])(char *, int *, void *, void *, int *, void *, int *,
-    void *, void *, int *) = { NULL, dsymv_, zsymv_ };
+    void *, void *, int *) = { NULL, d_symv, z_symv };
 
 static void mtx_iabs(void *src, void *dest, int n) {
   int i;

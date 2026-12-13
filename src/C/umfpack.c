@@ -46,7 +46,7 @@ PyDoc_STRVAR(umfpack__doc__,"Interface to the UMFPACK library.\n\n"
     "See also www.suitesparse.com.");
 
 #if PY_MAJOR_VERSION >= 3
-static void free_umfpack_d_symbolic(void *F)
+static void free_umfpack_d_symbolic(PyObject *F)
 {
     void *Fptr = PyCapsule_GetPointer(F, PyCapsule_GetName(F));
     UMFD(free_symbolic)(&Fptr);
@@ -59,7 +59,7 @@ static void free_umfpack_d_symbolic(void *F, void *descr)
 #endif
 
 #if PY_MAJOR_VERSION >= 3
-static void free_umfpack_z_symbolic(void *F)
+static void free_umfpack_z_symbolic(PyObject *F)
 {
     void *Fptr = PyCapsule_GetPointer(F, PyCapsule_GetName(F));
     UMFZ(free_symbolic)(&Fptr);
@@ -72,7 +72,7 @@ static void free_umfpack_z_symbolic(void *F, void *descr)
 #endif
 
 #if PY_MAJOR_VERSION >= 3
-static void free_umfpack_d_numeric(void *F)
+static void free_umfpack_d_numeric(PyObject *F)
 {
     void *Fptr = PyCapsule_GetPointer(F, PyCapsule_GetName(F));
     UMFD(free_numeric)(&Fptr);
@@ -85,7 +85,7 @@ static void free_umfpack_d_numeric(void *F, void *descr)
 #endif
 
 #if PY_MAJOR_VERSION >= 3
-static void free_umfpack_z_numeric(void *F)
+static void free_umfpack_z_numeric(PyObject *F)
 {
     void *Fptr = PyCapsule_GetPointer(F, PyCapsule_GetName(F));
     UMFZ(free_numeric)(&Fptr);
@@ -290,7 +290,7 @@ static PyObject* symbolic(PyObject *self, PyObject *args)
 #if PY_MAJOR_VERSION >= 3
                 return (PyObject *) PyCapsule_New( (void *) symbolic, 
                     "UMFPACK SYM D FACTOR", 
-                    (PyCapsule_Destructor) &free_umfpack_d_symbolic);  
+                    free_umfpack_d_symbolic);
 #else
                 return (PyObject *) PyCObject_FromVoidPtrAndDesc(
                     (void *) symbolic, "UMFPACK SYM D FACTOR",
@@ -307,7 +307,7 @@ static PyObject* symbolic(PyObject *self, PyObject *args)
 #if PY_MAJOR_VERSION >= 3
                 return (PyObject *) PyCapsule_New(
                     (void *) symbolic, "UMFPACK SYM Z FACTOR",
-                    (PyCapsule_Destructor) &free_umfpack_z_symbolic);
+                    free_umfpack_z_symbolic);
 #else
                 return (PyObject *) PyCObject_FromVoidPtrAndDesc(
                     (void *) symbolic, "UMFPACK SYM Z FACTOR",
@@ -381,7 +381,7 @@ static PyObject* numeric(PyObject *self, PyObject *args)
 #if PY_MAJOR_VERSION >= 3
                 return (PyObject *) PyCapsule_New(
                     (void *) numeric, "UMFPACK NUM D FACTOR",
-                    (PyCapsule_Destructor) &free_umfpack_d_numeric);
+                    free_umfpack_d_numeric);
 #else
                 return (PyObject *) PyCObject_FromVoidPtrAndDesc(
                     (void *) numeric, "UMFPACK NUM D FACTOR",
@@ -409,7 +409,7 @@ static PyObject* numeric(PyObject *self, PyObject *args)
 #if PY_MAJOR_VERSION >= 3
                 return (PyObject *) PyCapsule_New(
                     (void *) numeric, "UMFPACK NUM Z FACTOR",
-                    (PyCapsule_Destructor) &free_umfpack_z_numeric);
+                    free_umfpack_z_numeric);
 #else
                 return (PyObject *) PyCObject_FromVoidPtrAndDesc(
                     (void *) numeric, "UMFPACK NUM Z FACTOR",

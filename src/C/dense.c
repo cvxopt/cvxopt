@@ -28,8 +28,8 @@
 #include <limits.h>
 
 /* prototyping and forward declarations */
-extern void (*axpy[])(int *, number *, void *, int *, void *, int *) ;
-extern void (*scal[])(int *, number *, void *, int *) ;
+extern void (*axpy[])(int *, void *, void *, int *, void *, int *) ;
+extern void (*scal[])(int *, void *, void *, int *) ;
 extern void (*gemm[])(char *, char *, int *, int *, int *, void *, void *,
     int *, void *, int *, void *, void *, int *) ;
 extern void (*mtx_abs[])(void *, void *, int) ;

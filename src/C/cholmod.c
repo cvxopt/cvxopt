@@ -231,7 +231,7 @@ static void free_matrix(cholmod_sparse *A)
 }
 
 #if PY_MAJOR_VERSION >= 3
-static void cvxopt_free_cholmod_factor(void *L)
+static void cvxopt_free_cholmod_factor(PyObject *L)
 {
    void *Lptr = PyCapsule_GetPointer(L, PyCapsule_GetName(L));
    CHOL(free_factor) ((cholmod_factor **) &Lptr, &Common);
@@ -322,7 +322,7 @@ static PyObject* symbolic(PyObject *self, PyObject *args,
     return (PyObject *) PyCapsule_New((void *) L, SP_ID(A)==DOUBLE ?
         (uplo == 'L' ?  strCFDL : strCFDU) :
         (uplo == 'L' ?  strCFZL : strCFZU),
-        (PyCapsule_Destructor) &cvxopt_free_cholmod_factor);
+        cvxopt_free_cholmod_factor);
 #else
     return (PyObject *) PyCObject_FromVoidPtrAndDesc((void *) L,
         SP_ID(A)==DOUBLE ?

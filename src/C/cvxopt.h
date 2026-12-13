@@ -80,7 +80,7 @@ static void **cvxopt_API;
 #define Matrix_New (*(matrix * (*)(int, int, int)) cvxopt_API[0])
 #define Matrix_NewFromMatrix (*(matrix * (*)(matrix *, int)) cvxopt_API[1])
 #define Matrix_NewFromList (*(matrix * (*)(PyObject *, int)) cvxopt_API[2])
-#define Matrix_Check (*(int * (*)(void *)) cvxopt_API[3])
+#define Matrix_Check (*(int (*)(void *)) cvxopt_API[3])
 
 #define SpMatrix_New (*(spmatrix * (*)(int_t, int_t, int_t, int)) cvxopt_API[4])
 #define SpMatrix_NewFromSpMatrix \
@@ -88,7 +88,7 @@ static void **cvxopt_API;
 #define SpMatrix_NewFromIJV \
   (*(spmatrix * (*)(matrix *, matrix *, matrix *, int_t, int_t, int)) \
       cvxopt_API[6])
-#define SpMatrix_Check (*(int * (*)(void *)) cvxopt_API[7])
+#define SpMatrix_Check (*(int (*)(void *)) cvxopt_API[7])
 
 /* Return -1 and set exception on error, 0 on success. */
 static int
