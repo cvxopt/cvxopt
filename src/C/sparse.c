@@ -37,7 +37,7 @@ extern int intOne;
 extern void (*write_num[])(void *, int, void *, int) ;
 extern int (*convert_num[])(void *, void *, int, int_t) ;
 extern PyObject * (*num2PyObject[])(void *, int) ;
-extern void (*scal[])(int *, number *, void *, int *) ;
+extern void (*scal[])(int *, void *, void *, int *) ;
 extern void (*axpy[])(int *, void *, void *, int *, void *, int *) ;
 extern void (*gemm[])(char *, char *, int *, int *, int *, void *,
     void *, int *, void *, int *, void *, void *, int *) ;
@@ -59,7 +59,7 @@ extern void * convert_mtx_alloc(matrix *, int) ;
 PyTypeObject spmatrix_tp ;
 spmatrix * SpMatrix_New(int_t, int_t, int_t, int ) ;
 
-extern void (*scal[])(int *, number *, void *, int *) ;
+extern void (*scal[])(int *, void *, void *, int *) ;
 extern void (*gemm[])(char *, char *, int *, int *, int *, void *, void *,
     int *, void *, int *, void *, void *, int *) ;
 extern void (*syrk[])(char *, char *, int *, int *, void *, void *,
