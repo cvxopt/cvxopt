@@ -1,6 +1,6 @@
 from setuptools import setup, Extension
 from glob import glob
-import os, sys, platform
+import os, sys, platform, sysconfig
 
 # Default names of BLAS and LAPACK libraries
 BLAS_LIB = ['blas']
@@ -47,8 +47,17 @@ if platform.system() == "Darwin":
     GLPK_LIB_DIR = PREFIX + '/lib'
 else:
     SUITESPARSE_INC_DIR = "/usr/include/suitesparse"
-    PREFIX= '/usr'
-    if glob("/usr/lib/x86_64-linux-gnu/libsuitesparse*"):
+    PREFIX = '/usr'
+    multiarch = sysconfig.get_config_var("MULTIARCH")
+    if multiarch and (
+        glob(f"{PREFIX}/lib/{multiarch}/libsuitesparse*")
+        or glob(f"{PREFIX}/lib/{multiarch}/libopenblas*")
+        or glob(f"{PREFIX}/lib/{multiarch}/libblas*")
+    ):
+        # Ubuntu/Debian
+        BLAS_LIB_DIR = f"{PREFIX}/lib/{multiarch}"
+        SUITESPARSE_LIB_DIR = f"{PREFIX}/lib/{multiarch}"
+    elif glob("/usr/lib/x86_64-linux-gnu/libsuitesparse*"):
         # Ubuntu/Debian
         BLAS_LIB_DIR = PREFIX + "/lib/x86_64-linux-gnu"
         SUITESPARSE_LIB_DIR = PREFIX + "/lib/x86_64-linux-gnu"
@@ -56,8 +65,12 @@ else:
         # Ubuntu/Debian
         BLAS_LIB_DIR = PREFIX + "/lib/aarch64-linux-gnu"
         SUITESPARSE_LIB_DIR = PREFIX + "/lib/aarch64-linux-gnu"
-    elif glob("/usr/lib64/libsuitesparse*"):
-        # CentOS/Fedora/RedHat/AlmaLinux x86_64
+    elif glob("/usr/lib/riscv64-linux-gnu/libsuitesparse*") or glob("/usr/lib/riscv64-linux-gnu/lib*blas*"):
+        # Ubuntu/Debian
+        BLAS_LIB_DIR = PREFIX + "/lib/riscv64-linux-gnu"
+        SUITESPARSE_LIB_DIR = PREFIX + "/lib/riscv64-linux-gnu"
+    elif glob("/usr/lib64/libsuitesparse*") or glob("/usr/lib64/libopenblas*") or glob("/usr/lib64/libblas*"):
+        # CentOS/Fedora/RedHat/AlmaLinux/Rocky
         BLAS_LIB_DIR = PREFIX + "/lib64"
         SUITESPARSE_LIB_DIR = PREFIX + "/lib64"
     else:
